@@ -203,14 +203,15 @@ with tempfile.TemporaryDirectory() as tmp:
         "assetType": "protocol", "protocolProperties": {"type": "tls", "version": "1.3", "cryptoRefArray": ["cert"]}},
            "properties": [{"name": "pkic:profile:interfaceType", "value": "service"}]}
     for refs, signs in (({"subjectPublicKeyRef": "RSA-2048"}, None),
-                        ({"signatureAlgorithmRef": "ECDSA-P256", "subjectPublicKeyRef": "RSA-2048"}, "ECDSA-P256")):
+                        ({"signatureAlgorithmRef": "ECDSA-P256", "subjectPublicKeyRef": "RSA-2048"}, "ECDSA-P256"),
+                        ({"relatedCryptographicAssets": [{"type": "public-key", "ref": "RSA-2048"}]}, None)):
         cert = {"type": "cryptographic-asset", "bom-ref": "cert", "name": "cert", "cryptoProperties": {
             "assetType": "certificate", "certificateProperties": dict(refs)}}
         d = doc({"component": SUBJECT}, [tls, cert, alg("RSA-2048"), alg("ECDSA-P256")])
         o = cdx17_to_20.convert(d)
         read = [validate_cbom.extract_interfaces(x)[0]["authentication"] for x in (d, o)]
         check("certificate-key: authentication is %s, read as 1.x and as converted" % signs, read == [signs] * 2, json.dumps(read))
-        built["certificate-key-%s" % signs] = o
+        built["certificate-key-" + "-".join(refs)] = o
 
     # identity-name
     name_ev = {"field": "name", "confidence": 1, "concludedValue": "ML-KEM-768",
