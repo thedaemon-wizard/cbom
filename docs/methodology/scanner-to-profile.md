@@ -52,8 +52,8 @@ and signature schemes in `cipherSuites`, a library that provides it and its vali
 profile properties and markers) is written on it and cited to the scan. The list comes from
 `validate_cbom.py` `extract_interfaces()`. One more fact comes from the scan: the key-exchange and
 signature algorithms the element's suites link to (`cipherSuites[].algorithms`) are recorded as
-`keyExchangeSupported` and `authenticationSupported`, unless the suites give the groups or schemes
-themselves. A suite says what the interface can offer, so none of them is recorded as in use. Other
+`keyExchangeSupported` and `authenticationSupported`. A suite that gives its groups or schemes
+itself is not read for its links to that kind. A suite says what the interface can offer, so none of them is recorded as in use. Other
 algorithms are the producer's links in `uses`,
 cited to the producer; on a source-code scan, which seldom relates an algorithm to a protocol,
 they carry most of the result. An applicable MUST or SHOULD interface fact nobody supplies is

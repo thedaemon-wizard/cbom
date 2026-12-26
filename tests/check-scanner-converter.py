@@ -1030,11 +1030,21 @@ f = facts(out, "svc")
 check("what the producer answers is in use, beside what is supported",
       lambda: ((f.get("keyExchange"), f.get("encryption"), f.get("authentication")) == ("X25519", "AES-256-GCM", "ECDSA-P256-SHA256")
                and sorted(f["keyExchangeSupported"]) == OFFERED["keyExchangeSupported"], f))
+def with_groups(suite, groups):
+    scan = load(SUITES)
+    scan["components"][0]["cryptoProperties"]["protocolProperties"]["cipherSuites"][suite]["tlsGroups"] = groups
+    return facts(convert(scan, fans(), "suites-groups.json")[3], "svc").get("keyExchangeSupported")
+
+
+for suite, groups, want in ((0, ["X25519MLKEM768"], ["X25519MLKEM768", "X25519"]), (1, ["x25519"], ["x25519", "ML-KEM-768", "X25519"])):
+    got = with_groups(suite, groups)
+    check("a suite that gives its own TLS groups is not read for its links, and the other suite still is (suite %d)" % suite,
+          lambda: (got == want, got))
 scan = load(SUITES)
-scan["components"][0]["cryptoProperties"]["protocolProperties"]["cipherSuites"][0]["tlsGroups"] = ["X25519MLKEM768"]
-f = facts(convert(scan, fans(), "suites-groups.json")[3], "svc")
-check("a suite's own TLS groups are read before the links, so no group is written twice under two names",
-      lambda: (f.get("keyExchangeSupported") == ["X25519MLKEM768"], f))
+scan["components"][0].setdefault("properties", []).append({"name": "pkic:profile:keyExchangeSupported", "value": "X448"})
+f = facts(convert(scan, fans(), "suites-property.json")[3], "svc")
+check("a set the element states itself, by property, is left as it is",
+      lambda: (f.get("keyExchangeSupported") in ("X448", ["X448"]), f))
 
 shutil.rmtree(TMP, ignore_errors=True)
 print(("%d check(s) failed" % bad if bad else "all checks passed") +
